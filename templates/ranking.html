@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>积分排行</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+        }
+
+        .top {
+            background: #1677ff;
+            color: white;
+            padding: 16px 30px;
+            font-size: 22px;
+        }
+
+        .nav {
+            background: white;
+            padding: 10px 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #1677ff;
+            font-weight: 500;
+        }
+
+        .container {
+            width: 1000px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #f0f5ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">职工积分管理系统</div>
+
+    <div class="nav">
+        <a href="/index">首页</a>
+        <a href="/employees">职工管理</a>
+        <a href="/points">积分录入</a>
+        <a href="/records">积分记录</a>
+        <a href="/ranking">积分排行</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>积分排行</h2>
+
+            <table>
+                <tr>
+                    <th>排名</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>岗位</th>
+                    <th>总积分</th>
+                </tr>
+
+                {% for e in data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ e.name }}</td>
+                    <td>{{ e.department }}</td>
+                    <td>{{ e.position }}</td>
+                    <td>{{ e.total_points }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>

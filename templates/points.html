@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>积分录入</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+        }
+
+        .top {
+            background: #1677ff;
+            color: white;
+            padding: 16px 30px;
+            font-size: 22px;
+        }
+
+        .nav {
+            background: white;
+            padding: 10px 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #1677ff;
+            font-weight: 500;
+        }
+
+        .container {
+            width: 900px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.08);
+        }
+
+        select, input {
+            width: 100%;
+            height: 38px;
+            margin: 10px 0 20px 0;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            height: 38px;
+            padding: 0 18px;
+            border: none;
+            background: #1677ff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0958d9;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">职工积分管理系统</div>
+
+    <div class="nav">
+        <a href="/index">首页</a>
+        <a href="/employees">职工管理</a>
+        <a href="/points">积分录入</a>
+        <a href="/records">积分记录</a>
+        <a href="/ranking">积分排行</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>积分录入</h2>
+
+            <form method="post" action="/add_points">
+                <div>选择职工</div>
+                <select name="employee_id" required>
+                    {% for e in employees %}
+                    <option value="{{ e.id }}">{{ e.name }} - {{ e.department }}</option>
+                    {% endfor %}
+                </select>
+
+                <div>变动类型</div>
+                <select name="change_type" required>
+                    <option value="加分">加分</option>
+                    <option value="扣分">扣分</option>
+                </select>
+
+                <div>分值</div>
+                <input type="number" name="points" min="1" required>
+
+                <div>原因</div>
+                <input type="text" name="reason" required>
+
+                <button type="submit">提交</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

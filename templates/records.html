@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>积分记录</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+        }
+
+        .top {
+            background: #1677ff;
+            color: white;
+            padding: 16px 30px;
+            font-size: 22px;
+        }
+
+        .nav {
+            background: white;
+            padding: 10px 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #1677ff;
+            font-weight: 500;
+        }
+
+        .container {
+            width: 1100px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            height: 34px;
+            padding: 0 8px;
+            margin-right: 10px;
+        }
+
+        button, .btn-link {
+            height: 36px;
+            padding: 0 16px;
+            border: none;
+            background: #1677ff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            line-height: 36px;
+        }
+
+        button:hover, .btn-link:hover {
+            background: #0958d9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #f0f5ff;
+        }
+
+        .action-link {
+            color: #ff4d4f;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        .search-form {
+            margin-top: 15px;
+        }
+
+        .result-info {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .highlight {
+            color: #1677ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top">职工积分管理系统</div>
+
+    <div class="nav">
+        <a href="/index">首页</a>
+        <a href="/employees">职工管理</a>
+        <a href="/points">积分录入</a>
+        <a href="/records">积分记录</a>
+        <a href="/ranking">积分排行</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>积分记录</h2>
+
+            <form method="get" action="/records" class="search-form">
+                姓名搜索：<input type="text" name="keyword" value="{{ keyword }}">
+                部门搜索：<input type="text" name="department" value="{{ department }}">
+
+                变动类型：
+                <select name="change_type">
+                    <option value="">全部</option>
+                    <option value="加分" {% if change_type == '加分' %}selected{% endif %}>加分</option>
+                    <option value="扣分" {% if change_type == '扣分' %}selected{% endif %}>扣分</option>
+                </select>
+
+                <button type="submit">查询</button>
+                <a class="btn-link" href="/records">重置</a>
+            </form>
+
+            <div class="result-info">
+                当前共查询到 <span class="highlight">{{ total }}</span> 条记录
+                {% if keyword or department or change_type %}
+                    ，筛选条件为：
+                    {% if keyword %}姓名包含 “<span class="highlight">{{ keyword }}</span>” {% endif %}
+                    {% if department %}部门包含 “<span class="highlight">{{ department }}</span>” {% endif %}
+                    {% if change_type %}变动类型为 “<span class="highlight">{{ change_type }}</span>”{% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>变动类型</th>
+                    <th>分值</th>
+                    <th>原因</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                </tr>
+
+                {% for r in data %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.department }}</td>
+                    <td>{{ r.change_type }}</td>
+                    <td>{{ r.points }}</td>
+                    <td>{{ r.reason }}</td>
+                    <td>{{ r.created_at }}</td>
+                    <td>
+                        <a class="action-link" href="/delete_record/{{ r.id }}" onclick="return confirm('确定要删除这条记录吗？')">删除</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>
