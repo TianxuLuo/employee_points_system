@@ -1,108 +1,128 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <title>积分录入</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            margin: 0;
+{% extends "base.html" %}
+
+{% block title %}积分录入 | 日照港AI中心职工积分管理系统{% endblock %}
+
+{% block extra_head %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ruleSelect = document.getElementById("rule_id");
+        const employeeSelect = document.getElementById("employee_id");
+        const changeTypeInput = document.getElementById("change_type");
+        const pointsInput = document.getElementById("points");
+        const reasonInput = document.getElementById("reason");
+        const helper = document.getElementById("rule-helper");
+
+        function syncRuleInfo() {
+            const selectedOption = ruleSelect.options[ruleSelect.selectedIndex];
+            const employeeOption = employeeSelect.options[employeeSelect.selectedIndex];
+            const employeeDepartment = employeeOption ? employeeOption.dataset.department : "";
+
+            if (!selectedOption || !selectedOption.value) {
+                helper.textContent = "未选择规则时，可继续手动填写类型、分值和原因。";
+                changeTypeInput.readOnly = false;
+                pointsInput.readOnly = false;
+                return;
+            }
+
+            const ruleDepartment = selectedOption.dataset.department || "";
+            changeTypeInput.value = selectedOption.dataset.changeType || "";
+            pointsInput.value = Math.abs(parseInt(selectedOption.dataset.points || "0", 10));
+            reasonInput.value = reasonInput.value || selectedOption.dataset.ruleName || "";
+            changeTypeInput.readOnly = true;
+            pointsInput.readOnly = true;
+
+            if (ruleDepartment && employeeDepartment && ruleDepartment !== employeeDepartment) {
+                helper.textContent = "当前规则限定部门：" + ruleDepartment + "，请确认选择的职工部门是否匹配。";
+            } else {
+                helper.textContent = selectedOption.dataset.description || "已自动带出规则信息，可补充说明后提交。";
+            }
         }
 
-        .top {
-            background: #1677ff;
-            color: white;
-            padding: 16px 30px;
-            font-size: 22px;
-        }
+        ruleSelect.addEventListener("change", syncRuleInfo);
+        employeeSelect.addEventListener("change", syncRuleInfo);
+        syncRuleInfo();
+    });
+</script>
+{% endblock %}
 
-        .nav {
-            background: white;
-            padding: 10px 30px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
+{% block content %}
+<section class="page-header">
+    <h2>积分录入</h2>
+    <p>优先按积分规则录入，系统会自动带出类型和分值；如果没有合适规则，也支持手动录入。</p>
+</section>
 
-        .nav a {
-            margin-right: 15px;
-            text-decoration: none;
-            color: #1677ff;
-            font-weight: 500;
-        }
-
-        .container {
-            width: 900px;
-            margin: 30px auto;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.08);
-        }
-
-        select, input {
-            width: 100%;
-            height: 38px;
-            margin: 10px 0 20px 0;
-            padding: 0 10px;
-            box-sizing: border-box;
-        }
-
-        button {
-            height: 38px;
-            padding: 0 18px;
-            border: none;
-            background: #1677ff;
-            color: white;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #0958d9;
-        }
-    </style>
-</head>
-<body>
-    <div class="top">职工积分管理系统</div>
-
-    <div class="nav">
-        <a href="/index">首页</a>
-        <a href="/employees">职工管理</a>
-        <a href="/points">积分录入</a>
-        <a href="/records">积分记录</a>
-        <a href="/ranking">积分排行</a>
-    </div>
-
-    <div class="container">
-        <div class="card">
-            <h2>积分录入</h2>
-
-            <form method="post" action="/add_points">
-                <div>选择职工</div>
-                <select name="employee_id" required>
+<section class="grid-2">
+    <div class="card">
+        <h3>新增积分记录</h3>
+        {% if employees %}
+        <form method="post" action="{{ url_for('add_points') }}" class="grid-2">
+            <div class="field">
+                <label for="employee_id">选择职工</label>
+                <select id="employee_id" name="employee_id" required>
                     {% for e in employees %}
-                    <option value="{{ e.id }}">{{ e.name }} - {{ e.department }}</option>
+                    <option value="{{ e.id }}" data-department="{{ e.department }}">
+                        {{ e.name }} - {{ e.department }} - 当前积分 {{ e.total_points }}
+                    </option>
                     {% endfor %}
                 </select>
+            </div>
 
-                <div>变动类型</div>
-                <select name="change_type" required>
-                    <option value="加分">加分</option>
-                    <option value="扣分">扣分</option>
+            <div class="field">
+                <label for="rule_id">选择积分规则</label>
+                <select id="rule_id" name="rule_id">
+                    <option value="">手动录入</option>
+                    {% for rule in rules %}
+                    <option
+                        value="{{ rule.id }}"
+                        data-change-type="{{ rule.change_type }}"
+                        data-points="{{ rule.points }}"
+                        data-department="{{ rule.department }}"
+                        data-description="{{ rule.description }}"
+                        data-rule-name="{{ rule.rule_name }}"
+                    >
+                        {{ rule.rule_name }} / {{ rule.change_type }} / {{ rule.points }}{% if rule.department %} / {{ rule.department }}{% endif %}
+                    </option>
+                    {% endfor %}
                 </select>
+            </div>
 
-                <div>分值</div>
-                <input type="number" name="points" min="1" required>
+            <div class="field">
+                <label for="change_type">变动类型</label>
+                <select id="change_type" name="change_type" required>
+                    <option value="{{ add_type }}">{{ add_type }}</option>
+                    <option value="{{ minus_type }}">{{ minus_type }}</option>
+                </select>
+            </div>
 
-                <div>原因</div>
-                <input type="text" name="reason" required>
+            <div class="field">
+                <label for="points">分值</label>
+                <input id="points" type="number" name="points" min="1" required>
+            </div>
 
-                <button type="submit">提交</button>
-            </form>
+            <div class="field" style="grid-column: 1 / -1;">
+                <label for="reason">原因说明</label>
+                <input id="reason" type="text" name="reason" placeholder="可以补充说明，也可以留空让系统使用规则名称">
+                <div id="rule-helper" class="panel-note">未选择规则时，可继续手动填写类型、分值和原因。</div>
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit">提交记录</button>
+                <a class="btn-secondary" href="{{ url_for('rules') }}">先去维护规则</a>
+            </div>
+        </form>
+        {% else %}
+        <div class="empty">当前没有职工数据，请先到职工管理页新增人员后再录入积分。</div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>录入说明</h3>
+        <p>推荐优先使用规则录入。这样每条积分都带有统一标准，后续统计报表、部门分析和小程序端展示都会更稳定。</p>
+        <p class="panel-note">如果临时事项还没有规则，也可以选择“手动录入”，先保留业务灵活性，后面再沉淀成规则。</p>
+        <div class="actions">
+            <span class="tag primary">规则优先</span>
+            <span class="tag success">手动兜底</span>
         </div>
     </div>
-</body>
-</html>
+</section>
+{% endblock %}

@@ -125,3 +125,6 @@ http://127.0.0.1:5000
 - 结构清晰，便于扩展
 - 页面统一，具备基础系统风格
 - 支持查询、统计与数据回滚
+
+## 十、GitHub
+- 已上传到本人Github：https://github.com/TianxuLuo/employee_points_system

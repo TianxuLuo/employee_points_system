@@ -2,64 +2,404 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}系统{% endblock %}</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}日照港AI中心职工积分管理系统{% endblock %}</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            margin: 0;
+        :root {
+            --bg: #eef2f7;
+            --surface: rgba(255, 255, 255, 0.92);
+            --surface-strong: #ffffff;
+            --line: #d7dfeb;
+            --text: #1f2937;
+            --muted: #667085;
+            --primary: #0f6cbd;
+            --primary-deep: #084c8d;
+            --accent: #15a37d;
+            --danger: #cf3f3f;
+            --warning: #d97706;
+            --shadow: 0 20px 45px rgba(15, 38, 70, 0.10);
+            --radius: 18px;
         }
 
-        .top {
-            background: #1677ff;
-            color: white;
-            padding: 16px 30px;
-            font-size: 22px;
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(15, 108, 189, 0.10), transparent 34%),
+                radial-gradient(circle at top right, rgba(21, 163, 125, 0.10), transparent 28%),
+                linear-gradient(180deg, #f5f8fc 0%, var(--bg) 100%);
+            min-height: 100vh;
         }
+
+        a { color: inherit; }
+
+        .shell { min-height: 100vh; }
+
+        .topbar {
+            color: #fff;
+            padding: 24px 0 18px;
+            background: linear-gradient(135deg, #0f6cbd 0%, #123f7a 100%);
+            box-shadow: 0 10px 30px rgba(6, 34, 76, 0.18);
+        }
+
+        .topbar-inner,
+        .nav-inner,
+        .container {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .brand-main {
+            display: grid;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: min(320px, 100%);
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .brand p {
+            margin: 8px 0 0;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+        }
+
+        .brand-meta {
+            text-align: right;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .brand-meta strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .logout-link {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .logout-link:hover { background: rgba(255, 255, 255, 0.12); }
 
         .nav {
-            background: white;
-            padding: 10px 30px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.80);
+            border-bottom: 1px solid rgba(215, 223, 235, 0.8);
+        }
+
+        .nav-inner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px 0;
         }
 
         .nav a {
-            margin-right: 15px;
+            padding: 10px 16px;
+            border-radius: 999px;
             text-decoration: none;
-            color: #1677ff;
-            font-weight: 500;
+            color: var(--primary);
+            font-weight: 600;
+            transition: all 0.2s ease;
         }
 
-        .container {
-            width: 1100px;
-            margin: 30px auto;
+        .nav a:hover,
+        .nav a.active {
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+            box-shadow: 0 10px 20px rgba(15, 108, 189, 0.20);
+        }
+
+        .container { padding: 28px 0 36px; }
+
+        .page-header { margin-bottom: 18px; }
+        .page-header h2 { margin: 0 0 8px; font-size: 28px; }
+        .page-header p { margin: 0; color: var(--muted); }
+
+        .flash-list {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .flash {
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            box-shadow: var(--shadow);
+            background: var(--surface-strong);
+        }
+
+        .flash.success {
+            border-color: rgba(21, 163, 125, 0.25);
+            color: #11674f;
+            background: #ebfff8;
+        }
+
+        .flash.error {
+            border-color: rgba(207, 63, 63, 0.25);
+            color: #8b2525;
+            background: #fff1f1;
+        }
+
+        .flash.warning {
+            border-color: rgba(217, 119, 6, 0.25);
+            color: #8a4b07;
+            background: #fff7eb;
         }
 
         .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.08);
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 16px;
+            font-size: 22px;
+        }
+
+        .grid-2,
+        .grid-3,
+        .stats,
+        .form-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+
+        .stat-box {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 248, 255, 0.96));
+            border-radius: 18px;
+            padding: 22px;
+            border: 1px solid rgba(215, 223, 235, 0.75);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+        .stat-value { font-size: 30px; font-weight: 700; color: var(--primary); }
+
+        .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field label { font-size: 14px; color: var(--muted); }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            font: inherit;
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 104px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: rgba(15, 108, 189, 0.6);
+            box-shadow: 0 0 0 4px rgba(15, 108, 189, 0.12);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn,
+        .btn-secondary,
+        .btn-danger {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn {
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+            box-shadow: 0 10px 20px rgba(15, 108, 189, 0.18);
+        }
+
+        .btn-secondary {
+            color: var(--primary);
+            background: #edf5ff;
+        }
+
+        .btn-danger {
+            color: #fff;
+            background: linear-gradient(135deg, #dc4d4d 0%, #a52e2e 100%);
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid rgba(215, 223, 235, 0.75); }
+        th { color: var(--muted); font-size: 14px; font-weight: 700; background: rgba(15, 108, 189, 0.04); }
+
+        .result-info {
+            margin-top: 14px;
+            color: var(--muted);
+        }
+
+        .highlight { color: var(--primary); font-weight: 700; }
+
+        .empty {
+            padding: 18px;
+            text-align: center;
+            color: var(--muted);
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.75);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tag.primary { color: #0f6cbd; background: #eaf4ff; }
+        .tag.success { color: #11674f; background: #ebfff8; }
+        .tag.warning { color: #8a4b07; background: #fff7eb; }
+
+        .muted { color: var(--muted); }
+
+        .panel-note {
+            margin-top: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        @media (max-width: 900px) {
+            .brand {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .brand-meta {
+                text-align: left;
+            }
+
+            .stats,
+            .form-grid,
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
+    {% block extra_head %}{% endblock %}
 </head>
-
 <body>
+    <div class="shell">
+        {% if session.get("user") %}
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <div class="brand-main">
+                        <img class="brand-logo" src="{{ url_for('static', filename='brand/rizhao-port-logo.svg') }}" alt="山东港口 日照港">
+                        <div>
+                            <h1>日照港AI中心职工积分管理系统</h1>
+                            <p>围绕日照港AI中心业务场景，构建集职工积分、规则配置、统计报表和后台权限于一体的业务系统。</p>
+                        </div>
+                    </div>
+                    <div class="brand-meta">
+                        <strong>当前登录：{{ session.get("user") }}</strong>
+                        <a class="logout-link" href="{{ url_for('logout') }}">退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-    <div class="top">职工积分管理系统</div>
+        <nav class="nav">
+            <div class="nav-inner">
+                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">首页</a>
+                <a href="{{ url_for('employees') }}" class="{% if request.endpoint in ['employees', 'add_employee'] %}active{% endif %}">职工管理</a>
+                <a href="{{ url_for('rules') }}" class="{% if request.endpoint in ['rules', 'add_rule'] %}active{% endif %}">积分规则</a>
+                <a href="{{ url_for('points') }}" class="{% if request.endpoint in ['points', 'add_points'] %}active{% endif %}">积分录入</a>
+                <a href="{{ url_for('records') }}" class="{% if request.endpoint in ['records', 'delete_record'] %}active{% endif %}">积分记录</a>
+                <a href="{{ url_for('ranking') }}" class="{% if request.endpoint == 'ranking' %}active{% endif %}">积分排行</a>
+                <a href="{{ url_for('reports') }}" class="{% if request.endpoint in ['reports', 'export_report'] %}active{% endif %}">统计报表</a>
+                {% if is_superadmin %}
+                <a href="{{ url_for('admins') }}" class="{% if request.endpoint in ['admins', 'add_admin'] %}active{% endif %}">管理员</a>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
 
-    <div class="nav">
-        <a href="/index">首页</a>
-        <a href="/employees">职工管理</a>
-        <a href="/points">积分录入</a>
-        <a href="/records">积分记录</a>
-        <a href="/ranking">积分排行</a>
+        <main class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
     </div>
-
-    <div class="container">
-        {% block content %}{% endblock %}
-    </div>
-
 </body>
 </html>

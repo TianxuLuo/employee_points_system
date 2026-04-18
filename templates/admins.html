@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}管理员管理 | 日照港AI中心职工积分管理系统{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>管理员管理</h2>
+    <p>由超级管理员维护后台账号和角色，逐步建立更规范的系统权限体系。</p>
+</section>
+
+<section class="grid-2">
+    <div class="card">
+        <h3>新增管理员</h3>
+        <form method="post" action="{{ url_for('add_admin') }}" class="grid-2">
+            <div class="field">
+                <label for="username">账号名称</label>
+                <input id="username" name="username" required>
+            </div>
+            <div class="field">
+                <label for="password">登录密码</label>
+                <input id="password" name="password" type="password" required>
+            </div>
+            <div class="field">
+                <label for="role">账号角色</label>
+                <select id="role" name="role">
+                    <option value="admin">普通管理员</option>
+                    <option value="superadmin">超级管理员</option>
+                </select>
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">创建账号</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>角色说明</h3>
+        <p><span class="tag primary">superadmin</span> 可访问管理员页面，负责账号和权限配置。</p>
+        <p><span class="tag success">admin</span> 可使用积分业务模块，但不能维护管理员账号。</p>
+        <p class="muted">当前版本已经支持角色调整、账号删除和边界保护，避免误删最后一个超级管理员。</p>
+    </div>
+</section>
+
+<section class="card">
+    <h3>管理员列表</h3>
+    {% if data %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>用户名</th>
+                    <th>角色</th>
+                    <th>密码状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for admin in data %}
+                <tr>
+                    <td>{{ admin.id }}</td>
+                    <td>{{ admin.username }}</td>
+                    <td>
+                        {% if admin.role == 'superadmin' %}
+                        <span class="tag primary">超级管理员</span>
+                        {% else %}
+                        <span class="tag success">普通管理员</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if admin.has_password_hash %}
+                        已加密存储
+                        {% else %}
+                        待升级
+                        {% endif %}
+                    </td>
+                    <td>{{ admin.created_at }}</td>
+                    <td>
+                        <div class="actions">
+                            <form method="post" action="{{ url_for('update_admin_role', admin_id=admin.id) }}">
+                                <input type="hidden" name="role" value="{% if admin.role == 'superadmin' %}admin{% else %}superadmin{% endif %}">
+                                <button class="btn-secondary" type="submit">
+                                    {% if admin.role == 'superadmin' %}降为普通管理员{% else %}升为超级管理员{% endif %}
+                                </button>
+                            </form>
+                            <form method="post" action="{{ url_for('delete_admin', admin_id=admin.id) }}">
+                                <button class="btn-danger" type="submit" onclick="return confirm('确定要删除这个管理员账号吗？');">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty">当前还没有管理员账号。</div>
+    {% endif %}
+</section>
+{% endblock %}

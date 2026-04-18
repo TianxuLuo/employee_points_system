@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}积分规则 | 日照港AI中心职工积分管理系统{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>积分规则</h2>
+    <p>把日常加分、扣分场景沉淀成可配置规则，减少随意录入，让积分体系更统一、更可追踪。</p>
+</section>
+
+<section class="grid-2">
+    <div class="card">
+        <h3>规则列表筛选</h3>
+        <form method="get" action="{{ url_for('rules') }}" class="form-grid">
+            <div class="field">
+                <label for="change_type">变动类型</label>
+                <select id="change_type" name="change_type">
+                    <option value="">全部</option>
+                    <option value="{{ add_type }}" {% if change_type == add_type %}selected{% endif %}>{{ add_type }}</option>
+                    <option value="{{ minus_type }}" {% if change_type == minus_type %}selected{% endif %}>{{ minus_type }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="department">适用部门</label>
+                <input id="department" name="department" value="{{ department }}">
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">查询</button>
+                <a class="btn-secondary" href="{{ url_for('rules') }}">重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>规则建设建议</h3>
+        <p>建议优先把高频场景沉淀出来，比如考勤、项目、服务表扬、制度违规。规则越统一，后续排名和报表越可信。</p>
+        <p class="panel-note">部门留空表示全公司通用；规则如果已经被记录引用，建议停用而不是直接删除。</p>
+    </div>
+</section>
+
+{% if is_superadmin %}
+<section class="card">
+    <h3>新增积分规则</h3>
+    <form method="post" action="{{ url_for('add_rule') }}" class="grid-3">
+        <div class="field">
+            <label for="rule_name">规则名称</label>
+            <input id="rule_name" name="rule_name" required>
+        </div>
+        <div class="field">
+            <label for="rule_change_type">变动类型</label>
+            <select id="rule_change_type" name="change_type">
+                <option value="{{ add_type }}">{{ add_type }}</option>
+                <option value="{{ minus_type }}">{{ minus_type }}</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="points">分值</label>
+            <input id="points" name="points" type="number" required>
+        </div>
+        <div class="field">
+            <label for="rule_department">适用部门</label>
+            <input id="rule_department" name="department" placeholder="留空表示全公司通用">
+        </div>
+        <div class="field">
+            <label for="status">状态</label>
+            <select id="status" name="status">
+                <option value="1">启用</option>
+                <option value="0">停用</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="description">规则说明</label>
+            <textarea id="description" name="description" placeholder="简要说明该规则对应的业务场景"></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">创建规则</button>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<section class="card">
+    <h3>规则清单</h3>
+    {% if data %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>规则名称</th>
+                    <th>类型</th>
+                    <th>分值</th>
+                    <th>适用部门</th>
+                    <th>说明</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    {% if is_superadmin %}<th>操作</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for rule in data %}
+                <tr>
+                    <td>{{ rule.id }}</td>
+                    <td>{{ rule.rule_name }}</td>
+                    <td>{{ rule.change_type }}</td>
+                    <td>{{ rule.points }}</td>
+                    <td>{{ rule.department or '全公司' }}</td>
+                    <td>{{ rule.description or '暂无说明' }}</td>
+                    <td>
+                        {% if rule.status %}
+                        <span class="tag success">启用</span>
+                        {% else %}
+                        <span class="tag warning">停用</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ rule.created_at }}</td>
+                    {% if is_superadmin %}
+                    <td>
+                        <div class="actions">
+                            <form method="post" action="{{ url_for('toggle_rule_status', rule_id=rule.id) }}">
+                                <button class="btn-secondary" type="submit">
+                                    {% if rule.status %}停用{% else %}启用{% endif %}
+                                </button>
+                            </form>
+                            <form method="post" action="{{ url_for('delete_rule', rule_id=rule.id) }}">
+                                <button class="btn-danger" type="submit" onclick="return confirm('确定要删除这条积分规则吗？');">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty">当前没有匹配的积分规则。</div>
+    {% endif %}
+</section>
+{% endblock %}
